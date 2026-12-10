@@ -1,21 +1,18 @@
-# LostDetect.AI: The Lost & Found Detective
-PromptWars x NIAT_KKH. Four agents (Intake, Detective, Judge, Handover) match lost and found reports using photo, text, time and campus location, then verify ownership with a secret question before handover.
+# LostDetect.AI: Global AI Lost & Found Detective
 
-## Run locally
-    pip install -r requirements.txt -r requirements-dev.txt
-    export GEMINI_API_KEY=your-key   # optional: without it a rule-based fallback runs
-    uvicorn main:app --reload        # open http://localhost:8000
-    pytest
+Built for **PromptWars × NIAT_KKH** (Challenge: *The Lost & Found Detective*). Four autonomous agents (**Intake**, **Detective**, **Judge**, and **Recovery**) match lost and found reports worldwide using multimodal photo analysis, timestamps, live GPS / Google Maps coordinates, and 15-digit IMEI verification.
 
-## Deploy to Cloud Run
-    gcloud run deploy lostdetect-ai --source . --region asia-south1 --allow-unauthenticated \
-      --set-secrets GEMINI_API_KEY=gemini-key:latest
+## Key Features
+- **Global Location & Live GPS:** Browser Geolocation permission popup (`navigator.geolocation`), Google Maps & Places API integration, and manual pin-dropping anywhere in the world.
+- **Multimodal Intake Agent:** Extracts brand, model, colors, and distinguishing marks from uploaded photos and text using **Gemini 3.5 Flash Lite**, while automatically masking PII.
+- **Deduplicated Detective Agent:** Prevents duplicate match cards via signature hashing, computes Haversine distance, and performs 99% hardware-level matching for 15-digit IMEI numbers.
+- **Google Find Hub Integration:** Guides users who report lost mobile devices directly to Google Find Hub to ring, lock, or locate their device.
+- **Autonomous Judge Agent:** Verifies rightful owners through secret-detail questions with lockout protection before handover.
 
-## Scoring map
-- Code quality: typed Pydantic schemas, small single-purpose agent functions
-- Security: key from env/Secret Manager, input validation, image checks, PII masking, CSP headers, claim lockout, contacts never exposed
-- Efficiency: cheap time and distance filters run before any Gemini call
-- Testing: `pytest` covers validation, PII, time/distance rules, claim flow
-- Accessibility: labels, live regions, skip link, focus rings, reduced motion
-- Alignment: images + descriptions + timestamps + locations, autonomous matching, ownership questions, notification, handover
-- Google services: Gemini 2.5 Flash (multimodal), Cloud Run, Secret Manager
+## Run Locally
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+export GEMINI_API_KEY="your-key"
+export MAPS_API_KEY="your-maps-key"
+uvicorn main:app --reload
+pytest -v
