@@ -4,72 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>LostDetect.AI: campus lost &amp; found detective</title>
-<meta name="description" content="AI agents match lost and found reports by photo, time and campus location, then verify the owner before handover.">
+<title>LostDetect.AI: Global AI Lost &amp; Found Detective</title>
+<meta name="description" content="AI agents match lost and found reports worldwide using photos, Google Maps live location, IMEI recovery, and autonomous ownership verification.">
 <meta name="theme-color" content="#0f2230">
-<link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="style.css">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f2230">
-<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  .loc-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin: .5rem 0; }
+  .loc-actions button { flex: 1; min-width: 140px; }
+  #mapBox { width: 100%; height: 240px; border-radius: 12px; border: 1px solid rgba(128,128,128,.35); margin: .5rem 0; background: #13293d; display: grid; place-items: center; overflow: hidden; position: relative; }
+  .coord-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .4rem; }
+  .imei-box { margin-top: .75rem; padding: .75rem; border-radius: 10px; border: 1px dashed rgba(128,128,128,.45); }
+  .hub-card { margin-top: .75rem; padding: .85rem; border-radius: 12px; background: rgba(16, 185, 129, .12); border: 1px solid rgba(16, 185, 129, .4); }
+  .hub-card a { display: inline-block; margin-top: .4rem; font-weight: 600; text-decoration: underline; }
+</style>
 </head>
 <body>
 <a class="skip" href="#report">Skip to report form</a>
-<nav class="bar" aria-label="Main"><strong>LostDetect.AI</strong><button type="button" id="install" class="ghost" hidden>Install app</button><a href="#board">Case board <span id="count" class="badge">0</span></a></nav>
+<nav class="bar" aria-label="Main">
+  <strong>LostDetect.AI</strong>
+  <button type="button" id="install" class="ghost" hidden>Install app</button>
+  <a href="#board">Case board <span id="count" class="badge">0</span></a>
+</nav>
+
 <header class="hero">
-  <h1>Lost it? Found it? The detective takes it from here.</h1>
-  <p>Agents compare photos, descriptions, time and campus location, then ask the owner a question only they can answer.</p>
+  <h1>Lost it? Found it? Anywhere in the world.</h1>
+  <p>AI agents compare photos, descriptions, timestamps, and live Google Maps locations—plus IMEI recovery for lost phones.</p>
   <div class="cta">
     <button type="button" data-kind="LOST" class="big lost">I lost something</button>
     <button type="button" data-kind="FOUND" class="big found">I found something</button>
   </div>
   <ol class="flow" aria-label="How it works">
-    <li><b>Intake</b> reads your photo and text, hides ID numbers</li>
-    <li><b>Detective</b> checks time, distance and details</li>
-    <li><b>Judge</b> asks a secret question</li>
-    <li><b>Handover</b> at the Security Desk</li>
+    <li><b>Intake</b> reads your photo &amp; text, validates IMEI</li>
+    <li><b>Detective</b> matches across global map coordinates</li>
+    <li><b>Judge</b> verifies ownership with a secret question</li>
+    <li><b>Recovery</b> guides safe handover or Find Hub trace</li>
   </ol>
 </header>
+
 <main>
   <section id="report" aria-labelledby="rh" class="panel">
     <h2 id="rh">File a report</h2>
-    <ol class="progress" aria-label="Form progress"><li class="on">What</li><li>Where and when</li><li>Photo and contact</li></ol>
+    <ol class="progress" aria-label="Form progress">
+      <li class="on">Item &amp; Photo</li>
+      <li>Global Location &amp; Time</li>
+      <li>Verify &amp; Submit</li>
+    </ol>
+
     <form id="form" novalidate>
       <div class="step" data-step="1">
-        <fieldset class="kind"><legend>This item was</legend>
+        <fieldset class="kind">
+          <legend>This item was</legend>
           <label><input type="radio" name="type" value="LOST" checked><span class="opt lost">Lost</span></label>
           <label><input type="radio" name="type" value="FOUND"><span class="opt found">Found</span></label>
         </fieldset>
+
         <label for="text">What does it look like?</label>
-        <textarea id="text" name="text" rows="4" minlength="5" maxlength="500" required aria-describedby="th" placeholder="Black steel bottle, dent near the base"></textarea>
-        <p id="th" class="hint">Colour, brand, marks. Don't type ID or phone numbers; we hide them anyway.</p>
-        <div class="row"><button type="button" data-next>Next</button></div>
+        <textarea id="text" name="text" rows="3" minlength="5" maxlength="500" required aria-describedby="th" placeholder="Black Samsung Galaxy S24 Ultra, cracked corner on blue case"></textarea>
+        <p id="th" class="hint">Colour, brand, model, or marks. Other personal IDs are automatically masked.</p>
+
+        <label for="image">Upload Item Photo (up to 5 MB)</label>
+        <div class="drop">
+          <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+          <span id="dropText">Drop a photo here or tap to take/choose picture</span>
+          <img id="preview" alt="Preview of your photo" hidden>
+        </div>
+
+        <div class="imei-box">
+          <label for="imei">Mobile / Tablet IMEI Number (optional, 15 digits)</label>
+          <input id="imei" name="imei" type="text" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" placeholder="Dial *#06# to view 15-digit IMEI">
+          <p class="hint">Enables hardware-level matching and Google Find Hub recovery guidance.</p>
+        </div>
+
+        <div class="row"><button type="button" data-next>Next: Set Location &rarr;</button></div>
       </div>
+
       <div class="step" data-step="2" hidden>
-        <label for="zone">Where on campus?</label><select id="zone" name="zone" required></select>
-        <label for="time">When?</label><input id="time" name="time" type="datetime-local" required>
-        <div class="row"><button type="button" class="ghost" data-back>Back</button><button type="button" data-next>Next</button></div>
+        <label for="location">Where was it lost or found? (Search city, street, mall, or campus)</label>
+        <input id="location" name="location" type="text" required placeholder="e.g., Madhapur Metro Station, Hyderabad or Main Library">
+
+        <div class="loc-actions">
+          <button type="button" id="useGps" class="ghost">Use My Live Location (GPS)</button>
+          <button type="button" id="searchAddr" class="ghost">Pin Address on Map</button>
+        </div>
+
+        <div id="mapBox" role="region" aria-label="Interactive location picker">
+          <p id="mapStatus" class="hint">Click "Use My Live Location" to allow GPS popup, or enter/tap any location worldwide.</p>
+        </div>
+
+        <div class="coord-grid">
+          <div>
+            <label for="lat">Latitude</label>
+            <input id="lat" name="lat" type="number" step="any" min="-90" max="90" required value="17.3457">
+          </div>
+          <div>
+            <label for="lng">Longitude</label>
+            <input id="lng" name="lng" type="number" step="any" min="-180" max="180" required value="78.5522">
+          </div>
+        </div>
+
+        <label for="time">When?</label>
+        <input id="time" name="time" type="datetime-local" required>
+
+        <div class="row">
+          <button type="button" class="ghost" data-back>Back</button>
+          <button type="button" data-next>Next: Contact &rarr;</button>
+        </div>
       </div>
+
       <div class="step" data-step="3" hidden>
-        <label for="image">Photo (optional, up to 5 MB)</label>
-        <div class="drop"><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"><span id="dropText">Drop a photo here or tap to choose</span><img id="preview" alt="Preview of your photo" hidden></div>
         <label for="contact">Your email</label>
         <input id="contact" name="contact" type="email" required autocomplete="email" aria-describedby="ch">
-        <p id="ch" class="hint">Used only to notify you. Never shown to anyone.</p>
-        <div class="row"><button type="button" class="ghost" data-back>Back</button><button type="submit" id="send">Send to the detective</button></div>
+        <p id="ch" class="hint">Used only to notify you when a match is verified. Never shown publicly.</p>
+
+        <div class="row">
+          <button type="button" class="ghost" data-back>Back</button>
+          <button type="submit" id="send">Send to the detective</button>
+        </div>
       </div>
     </form>
+
+    <div id="findHubPanel" class="hub-card" hidden>
+      <strong>Mobile Device Recovery &amp; Find Hub Active</strong>
+      <p id="hubMsg">Your 15-digit IMEI is registered for hardware-level matching across all reports.</p>
+      <a href="https://google.com" target="_blank" rel="noopener noreferrer">Open Google Find Hub (Find My Device) to Ring, Lock, or Trace Live &rarr;</a>
+    </div>
+
     <button type="button" id="demo" class="link">Load demo reports</button>
   </section>
+
   <section id="board" aria-labelledby="bh">
     <h2 id="bh">Case board</h2>
-    <div id="empty" class="empty"><p><b>No cases yet.</b> The detective opens a case when a lost and a found report look like the same item. File both, or load the demo.</p></div>
+    <div id="empty" class="empty">
+      <p><b>No cases yet.</b> The detective opens a case when a lost and a found report match. File both, or load the demo.</p>
+    </div>
     <div id="cases"></div>
   </section>
 </main>
+
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
