@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>LostDetect.AI: campus lost &amp; found detective</title>
+<meta name="description" content="AI agents match lost and found reports by photo, time and campus location, then verify the owner before handover.">
+<meta name="theme-color" content="#0f2230">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f2230">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<a class="skip" href="#report">Skip to report form</a>
+<nav class="bar" aria-label="Main"><strong>LostDetect.AI</strong><button type="button" id="install" class="ghost" hidden>Install app</button><a href="#board">Case board <span id="count" class="badge">0</span></a></nav>
+<header class="hero">
+  <h1>Lost it? Found it? The detective takes it from here.</h1>
+  <p>Agents compare photos, descriptions, time and campus location, then ask the owner a question only they can answer.</p>
+  <div class="cta">
+    <button type="button" data-kind="LOST" class="big lost">I lost something</button>
+    <button type="button" data-kind="FOUND" class="big found">I found something</button>
+  </div>
+  <ol class="flow" aria-label="How it works">
+    <li><b>Intake</b> reads your photo and text, hides ID numbers</li>
+    <li><b>Detective</b> checks time, distance and details</li>
+    <li><b>Judge</b> asks a secret question</li>
+    <li><b>Handover</b> at the Security Desk</li>
+  </ol>
+</header>
+<main>
+  <section id="report" aria-labelledby="rh" class="panel">
+    <h2 id="rh">File a report</h2>
+    <ol class="progress" aria-label="Form progress"><li class="on">What</li><li>Where and when</li><li>Photo and contact</li></ol>
+    <form id="form" novalidate>
+      <div class="step" data-step="1">
+        <fieldset class="kind"><legend>This item was</legend>
+          <label><input type="radio" name="type" value="LOST" checked><span class="opt lost">Lost</span></label>
+          <label><input type="radio" name="type" value="FOUND"><span class="opt found">Found</span></label>
+        </fieldset>
+        <label for="text">What does it look like?</label>
+        <textarea id="text" name="text" rows="4" minlength="5" maxlength="500" required aria-describedby="th" placeholder="Black steel bottle, dent near the base"></textarea>
+        <p id="th" class="hint">Colour, brand, marks. Don't type ID or phone numbers; we hide them anyway.</p>
+        <div class="row"><button type="button" data-next>Next</button></div>
+      </div>
+      <div class="step" data-step="2" hidden>
+        <label for="zone">Where on campus?</label><select id="zone" name="zone" required></select>
+        <label for="time">When?</label><input id="time" name="time" type="datetime-local" required>
+        <div class="row"><button type="button" class="ghost" data-back>Back</button><button type="button" data-next>Next</button></div>
+      </div>
+      <div class="step" data-step="3" hidden>
+        <label for="image">Photo (optional, up to 5 MB)</label>
+        <div class="drop"><input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"><span id="dropText">Drop a photo here or tap to choose</span><img id="preview" alt="Preview of your photo" hidden></div>
+        <label for="contact">Your email</label>
+        <input id="contact" name="contact" type="email" required autocomplete="email" aria-describedby="ch">
+        <p id="ch" class="hint">Used only to notify you. Never shown to anyone.</p>
+        <div class="row"><button type="button" class="ghost" data-back>Back</button><button type="submit" id="send">Send to the detective</button></div>
+      </div>
+    </form>
+    <button type="button" id="demo" class="link">Load demo reports</button>
+  </section>
+  <section id="board" aria-labelledby="bh">
+    <h2 id="bh">Case board</h2>
+    <div id="empty" class="empty"><p><b>No cases yet.</b> The detective opens a case when a lost and a found report look like the same item. File both, or load the demo.</p></div>
+    <div id="cases"></div>
+  </section>
+</main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
